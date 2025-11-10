@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vency Thummar - Portfolio</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- three.js CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <!-- Lucide Icons (as SVGs) -->
+    <!-- I will embed SVGs directly where needed -->
+
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            '50': '#f5f3ff',
+                            '100': '#ede9fe',
+                            '200': '#ddd6fe',
+                            '300': '#c4b5fd',
+                            '400': '#a78bfa',
+                            '500': '#8b5cf6',
+                            '600': '#7c3aed',
+                            '700': '#6d28d9',
+                            '800': '#5b21b6',
+                            '900': '#4c1d95',
+                            '950': '#2e1065',
+                        },
+                    },
+                    animation: {
+                        'fade-in-up': 'fadeInUp 0.5s ease-out forwards',
+                        'slide-in-left': 'slideInLeft 0.5s ease-out forwards',
+                    },
+                    keyframes: {
+                        fadeInUp: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        slideInLeft: {
+                            '0%': { opacity: '0', transform: 'translateX(-20px)' },
+                            '100%': { opacity: '1', transform: 'translateX(0)' },
+                        },
+                    },
+                },
+            },
+        }
+    </script>
+
+    <!-- Custom Styles -->
+    <style>
+        /* Custom scrollbar */
+        :root {
+            --scrollbar-thumb: #a78bfa; /* primary-400 */
+            --scrollbar-track: #ede9fe; /* primary-100 */
+        }
+        
+        html.dark {
+            --scrollbar-thumb: #6d28d9; /* primary-700 */
+            --scrollbar-track: #2e1065; /* primary-950 */
+        }
+
+        ::-webkit-scrollbar {
+            width: 12px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--scrollbar-track);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background-color: var(--scrollbar-thumb);
+            border-radius: 10px;
+            border: 3px solid var(--scrollbar-track);
+        }
+
+        /* Active nav link style */
+        .nav-link.active {
+            color: #8b5cf6; /* primary-500 */
+            font-weight: 600;
+        }
+        
+        html.dark .nav-link.active {
+            color: #c4b5fd; /* primary-300 */
+        }
+        
+        /* Section observer target */
+        .section-marker {
+            display: block;
+            height: 120px; /* Adjust based on sticky nav height */
+            margin-top: -120px;
+            visibility: hidden;
+        }
+
+        /* Glassmorphism for Navbar */
+        .sticky-nav {
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            background-color: rgba(255, 255, 255, 0.7);
+        }
+        
+        html.dark .sticky-nav {
+            background-color: rgba(17, 24, 39, 0.7); /* dark:bg-gray-900 with opacity */
+        }
+
+        /* Custom card styling */
+        .project-card, .skill-card, .content-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .project-card:hover, .skill-card:hover, .content-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        
+        html.dark .project-card:hover, html.dark .skill-card:hover, html.dark .content-card:hover {
+             box-shadow: 0 10px 15px -3px rgba(139, 92, 246, 0.1), 0 4px 6px -2px rgba(139, 92, 246, 0.05);
+        }
+
+        /* Code snippet styling */
+        pre[class*="language-"] {
+            border-radius: 0.5rem; /* rounded-lg */
+            padding: 1rem; /* p-4 */
+            overflow-x: auto;
+            background-color: #f3f4f6; /* bg-gray-100 */
+        }
+        html.dark pre[class*="language-"] {
+            background-color: #1f2937; /* dark:bg-gray-800 */
+        }
+        /* Basic syntax highlighting */
+        .token.comment, .token.prolog, .token.doctype, .token.cdata { color: #6b7280; } /* gray-500 */
+        .token.punctuation { color: #4b5563; } /* gray-600 */
+        html.dark .token.punctuation { color: #d1d5db; } /* dark:gray-300 */
+        .token.property, .token.tag, .token.boolean, .token.number, .token.constant, .token.symbol, .token.deleted { color: #ef4444; } /* red-500 */
+        .token.selector, .token.attr-name, .token.string, .token.char, .token.builtin, .token.inserted { color: #10b981; } /* emerald-500 */
+        .token.operator, .token.entity, .token.url, .language-css .token.string, .style .token.string { color: #3b82f6; } /* blue-500 */
+        .token.atrule, .token.attr-value, .token.keyword { color: #8b5cf6; } /* primary-500 */
+        .token.function, .token.class-name { color: #ec4899; } /* pink-500 */
+        .token.regex, .token.important, .token.variable { color: #f97316; } /* orange-500 */
+    </style>
+    
+    <!-- 3D & Decorative Styles -->
+    <style>
+        /* Hero 3D container */
+        .hero-3d {
+            position: relative;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            perspective: 1200px; /* provide perspective for child 3D transforms */
+        }
+
+        .hero-scene {
+            position: relative;
+            width: 320px;
+            height: 320px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transform-style: preserve-3d;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+        
+        @media (min-width: 768px) { /* md breakpoint */
+            .hero-scene {
+                width: 384px; /* 96*4 */
+                height: 384px; /* 96*4 */
+            }
+        }
+
+        .hero-card {
+            width: 100%;
+            height: 100%;
+            border-radius: 9999px; /* round */
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(16,24,40,0.12), inset 0 1px 0 rgba(255,255,255,0.06);
+            transform-style: preserve-3d;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            background: linear-gradient(135deg, rgba(139,92,246,0.12), rgba(124,58,237,0.08));
+            border: 6px solid rgba(255,255,255,0.6);
+        }
+        
+        html.dark .hero-card {
+             border: 6px solid rgba(255,255,255,0.1);
+             box-shadow: 0 20px 40px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.06);
+        }
+
+        .hero-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transform: translateZ(40px) scale(1.02);
+            transition: transform 0.25s ease;
+        }
+
+        /* Decorative gradient blobs */
+        .blob {
+            position: absolute;
+            filter: blur(48px); /* Increased blur */
+            opacity: 0.6;
+            transform-origin: center;
+            will-change: transform, opacity;
+            pointer-events: none;
+            z-index: -1; /* Place behind the card */
+        }
+        
+        html.dark .blob {
+            opacity: 0.4;
+            filter: blur(64px);
+        }
+
+        .blob--purple { background: radial-gradient(circle at 30% 30%, #c4b5fd, #8b5cf6); width: 340px; height: 340px; top: -40px; right: -80px; }
+        .blob--pink { background: radial-gradient(circle at 70% 30%, #fbcfe8, #fb7185); width: 220px; height: 220px; bottom: -40px; left: -40px; }
+        .blob--teal { background: radial-gradient(circle at 40% 60%, #bbf7d0, #34d399); width: 180px; height: 180px; top: 40px; left: 40px; }
+
+        /* Slight floating animation for blobs */
+        @keyframes floaty { 0% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-12px) rotate(6deg); } 100% { transform: translateY(0) rotate(0deg); } }
+        .blob { animation: floaty 8s ease-in-out infinite; }
+        .blob--pink { animation-delay: -2s; animation-duration: 7s;}
+        .blob--teal { animation-delay: -4s; animation-duration: 9s;}
+
+
+        /* Project card 3D readiness */
+        .project-card {
+            transform-style: preserve-3d;
+            perspective: 800px;
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+            will-change: transform;
+        }
+
+        /* Ensure children like tags and badges pop forward */
+        .project-card * { transform: translateZ(0); }
+        
+        /* 3D Skills Canvas */
+        #skills-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+    </style>
+</head>
+<body class="bg-white dark:bg-gray-900 text-gray-800 dark:text-gray-200 font-sans leading-relaxed transition-colors duration-300">
+
+    <!-- ===== HEADER & NAVIGATION ===== -->
+    <header class="sticky-nav sticky top-0 z-50 w-full border-b border-gray-200 dark:border-gray-700">
+        <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo/Name -->
+                <div class="flex-shrink-0">
+                    <a href="#home" class="text-xl font-bold text-primary-600 dark:text-primary-400">Vency Thummar</a>
+                </div>
+                
+                <!-- Desktop Navigation (Table of Contents) -->
+                <div class="hidden md:flex md:space-x-4 lg:space-x-6">
+                    <a href="#home" class="nav-link px-3 py-2 rounded-md text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-primary-500 dark:hover:text-primary-300 transition-colors" data-section="home">Home</a>
+                    <a href="#intro" class="nav-link px-3 py-2 rounded-md text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-primary-500 dark:hover:text-primary-300 transition-colors" data-section="intro">Introduction</a>
+                    <a href="#resume" class="nav-link px-3 py-2 rounded-md text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-primary-500 dark:hover:text-primary-300 transition-colors" data-section="resume">Resume</a>
+                    <a href="#projects" class="nav-link px-3 py-2 rounded-md text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-primary-500 dark:hover:text-primary-300 transition-colors" data-section="projects">Projects</a>
+                    <a href="#skills" class="nav-link px-3 py-2 rounded-md text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-primary-500 dark:hover:text-primary-300 transition-colors" data-section="skills">Skills</a>
+                    <a href="#experience" class="nav-link px-3 py-2 rounded-md text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-primary-500 dark:hover:text-primary-300 transition-colors" data-section="experience">Experience</a>
+                    <a href="#ethics" class="nav-link px-3 py-2 rounded-md text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-primary-500 dark:hover:text-primary-300 transition-colors" data-section="ethics">Ethics</a>
+                    <a href="#future" class="nav-link px-3 py-2 rounded-md text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-primary-500 dark:hover:text-primary-300 transition-colors" data-section="future">Aspirations</a>
+                    <a href="#conclusion" class="nav-link px-3 py-2 rounded-md text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-primary-500 dark:hover:text-primary-300 transition-colors" data-section="conclusion">Conclusion</a>
+                </div>
+
+                <!-- Dark Mode Toggle & Mobile Menu Button -->
+                <div class="flex items-center">
+                    <button id="theme-toggle" class="p-2 rounded-full text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-primary-500">
+                        <!-- Sun Icon -->
+                        <svg id="theme-toggle-light-icon" class="h-5 w-5 hidden" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>
+                        <!-- Moon Icon -->
+                        <svg id="theme-toggle-dark-icon" class="h-5 w-5 hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" /></svg>
+                    </button>
+                    
+                    <!-- Mobile Menu Button -->
+                    <div class="md:hidden ml-2">
+                        <button id="mobile-menu-button" class="inline-flex items-center justify-center p-2 rounded-md text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary-500" aria-controls="mobile-menu" aria-expanded="false">
+                            <span class="sr-only">Open main menu</span>
+                            <!-- Hamburger Icon -->
+                            <svg class="block h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+                            </svg>
+                            <!-- Close Icon -->
+                            <svg class="hidden h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Mobile Menu (Table of Contents) -->
+        <div class="md:hidden hidden" id="mobile-menu">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <a href="#home" class="nav-link block px-3 py-2 rounded-md text-base font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800" data-section="home">Home</a>
+                <a href="#intro" class="nav-link block px-3 py-2 rounded-md text-base font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800" data-section="intro">Introduction</a>
+                <a href="#resume" class="nav-link block px-3 py-2 rounded-md text-base font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800" data-section="resume">Resume</a>
+                <a href="#projects" class="nav-link block px-3 py-2 rounded-md text-base font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800" data-section="projects">Projects</a>
+                <a href="#skills" class="nav-link block px-3 py-2 rounded-md text-base font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800" data-section="skills">Skills</a>
+                <a href="#experience" class="nav-link block px-3 py-2 rounded-md text-base font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800" data-section="experience">Experience</a>
+                <a href="#ethics" class="nav-link block px-3 py-2 rounded-md text-base font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800" data-section="ethics">Ethics</a>
+                <a href="#future" class="nav-link block px-3 py-2 rounded-md text-base font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800" data-section="future">Aspirations</a>
+                <a href="#conclusion" class="nav-link block px-3 py-2 rounded-md text-base font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800" data-section="conclusion">Conclusion</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <!-- ===== 1. COVER PAGE (HOME) ===== -->
+        <section id="home" class="min-h-screen flex items-center pt-16 -mt-16">
+            <span id="home-marker" class="section-marker"></span>
+            <div class="container mx-auto flex flex-col-reverse lg:flex-row items-center justify-between py-12 md:py-24">
+                
+                <!-- Left Content -->
+                <div class="lg:w-1/2 mt-10 lg:mt-0 animate-slide-in-left" style="animation-fill-mode: backwards;">
+                    <span class="font-semibold text-primary-500">Hello, I'm</span>
+                    <h1 class="text-4xl md:text-6xl font-extrabold text-gray-900 dark:text-white mt-2 mb-4">Vency Thummar</h1>
+                    <h2 class="text-xl md:text-2xl font-medium text-gray-700 dark:text-gray-300 mb-6">B.Tech in Computer Science & Engineering<br>Pandit Deendayal Energy University</h2>
+                    
+                    <!-- Tagline -->
+                    <p class="text-lg text-gray-600 dark:text-gray-400 mb-8 italic">
+                        "A budding software engineer passionate about building solutions that connect and empower."
+                    </p>
+                    
+                    <!-- Social Links -->
+                    <div class="flex space-x-4">
+                        <a href="https://github.com/Ven-cy" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center h-12 w-12 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-primary-100 dark:hover:bg-primary-900 hover:text-primary-600 dark:hover:text-primary-300 transition-all duration-300" aria-label="GitHub">
+                            <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12,2A10,10,0,0,0,2,12C2,16.42,4.87,20.17,8.84,21.5C9.34,21.58,9.5,21.27,9.5,21C9.5,20.77,9.5,20.14,9.5,19.31C6.73,19.91,6.14,17.97,6.14,17.97C5.68,16.81,5.03,16.5,5.03,16.5C4.12,15.88,5.1,15.9,5.1,15.9C6.1,15.97,6.63,16.93,6.63,16.93C7.5,18.45,8.97,18,9.54,17.76C9.63,17.11,9.89,16.67,10.17,16.42C7.95,16.17,5.62,15.31,5.62,11.5C5.62,10.39,6,9.5,6.65,8.79C6.55,8.54,6.2,7.5,6.75,6.15C6.75,6.15,7.59,5.88,9.5,7.17C10.29,6.95,11.15,6.84,12,6.84C12.85,6.84,13.71,6.95,14.5,7.17C16.41,5.88,17.25,6.15,17.25,6.15C17.8,7.5,17.45,8.54,17.35,8.79C18,9.5,18.38,10.39,18.38,11.5C18.38,15.32,16.04,16.16,13.83,16.41C14.17,16.72,14.5,17.33,14.5,18.26C14.5,19.6,14.5,20.68,14.5,21C14.5,21.27,14.66,21.59,15.17,21.5C19.14,20.16,22,16.42,22,12A10,10,0,0,0,12,2Z"></path></svg>
+                        </a>
+                        <a href="https://linkedin.com/in/vency-thummar" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center h-12 w-12 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-primary-100 dark:hover:bg-primary-900 hover:text-primary-600 dark:hover:text-primary-300 transition-all duration-300" aria-label="LinkedIn">
+                            <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M19,3A2,2,0,0,1,21,5V19A2,2,0,0,1,19,21H5A2,2,0,0,1,3,19V5A2,2,0,0,1,5,3H19M18.5,18.5V13.2A3.26,3.26,0,0,0,15.24,9.94C14.39,9.94,13.4,10.46,13,11.18V10.13H10.13V18.5H13V13.74C13,12.83,13.25,11.94,14.38,11.94C15.5,11.94,15.75,12.93,15.75,13.82V18.5H18.5M6.88,8.56A1.68,1.68,0,0,0,8.56,6.88C8.56,6,7.78,5.2,6.88,5.2A1.69,1.69,0,0,0,5.2,6.88C5.2,7.78,6,8.56,6.88,8.56M8.25,18.5V10.13H5.5V18.5H8.25Z"></path></svg>
+                        </a>
+                        <a href="mailto:vency1238@gmail.com" class="inline-flex items-center justify-center h-12 w-12 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-primary-100 dark:hover:bg-primary-900 hover:text-primary-600 dark:hover:text-primary-300 transition-all duration-300" aria-label="Email">
+                            <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M22,6C22,4.9,21.1,4,20,4H4C2.9,4,2,4.9,2,6V18C2,19.1,2.9,20,4,20H20C21.1,20,22,19.1,22,18V6M20,6L12,11L4,6H20M20,18H4V8L12,13L20,8V18Z"></path></svg>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Right Content (3D Hero) -->
+                <div class="lg:w-1/2 flex justify-center lg:justify-end animate-fade-in-up" style="animation-delay: 0.2s; animation-fill-mode: backwards;">
+                    <div class="hero-3d relative w-72 h-72 md:w-96 md:h-96">
+                        <!-- Decorative floating gradient blobs -->
+                        <div class="blob blob--purple" aria-hidden="true"></div>
+                        <div class="blob blob--pink" aria-hidden="true"></div>
+                        <div class="blob blob--teal" aria-hidden="true"></div>
+
+                        <!-- 3D scene that responds to mouse movement -->
+                        <div class="hero-scene" aria-hidden="true">
+                            <div class="hero-card" role="img" aria-label="Vency Thummar photo (3D)">
+                                <img src="https://iili.io/KmKjNDb.jpg" alt="Vency Thummar" onerror="this.onerror=null; this.src='https://placehold.co/384x384/c4b5fd/2e1065?text=Vency+Thummar';">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== 2. INTRODUCTION & LEARNING PHILOSOPHY ===== -->
+        <section id="intro" class="py-24">
+            <span id="intro-marker" class="section-marker"></span>
+            <div class="container mx-auto animate-fade-in-up">
+                <h2 class="text-3xl font-bold text-center mb-4 text-gray-900 dark:text-white">Introduction & Learning Philosophy</h2>
+                <div class="w-24 h-1 bg-primary-500 mx-auto mb-12"></div>
+                
+                <div class="content-card bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8 md:p-12 max-w-4xl mx-auto border border-gray-200 dark:border-gray-700">
+                    <p class="text-lg text-gray-700 dark:text-gray-300 mb-4">
+                        Hello! I'm Vency Thummar, a computer science student at Pandit Deendayal Energy University. My academic journey is driven by a profound curiosity about how technology can be harnessed to create intuitive and impactful solutions. From my first "Hello, World!" program, I've been captivated by the power of code to transform an idea into a tangible, functional application.
+                    </p>
+                    <p class="text-lg text-gray-700 dark:text-gray-300 mb-4">
+                        My learning philosophy is rooted in one core principle: <strong class="text-primary-600 dark:text-primary-400">"Learn by Building."</strong> I believe that true understanding doesn't come from textbooks alone, but from the hands-on, often challenging, process of creation. This is why my portfolio is filled with projects. Each one—from a simple currency converter to a collaborative hackathon platform—represents a new concept learned, a problem solved, and a skill honed.
+                    </p>
+                    <p class="text-lg text-gray-700 dark:text-gray-300">
+                        I value collaboration, persistence, and continuous improvement. I see challenges not as roadblocks, but as opportunities to learn something new (like figuring out the Clipboard API for mobile!). My goal is to not just be a developer, but a problem-solver who builds bridges between human needs and technological possibilities.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== 3. RESUME / CV ===== -->
+        <section id="resume" class="py-24 bg-primary-50 dark:bg-primary-950">
+            <span id="resume-marker" class="section-marker"></span>
+            <div class="container mx-auto animate-fade-in-up">
+                <h2 class="text-3xl font-bold text-center mb-4 text-gray-900 dark:text-white">Resume</h2>
+                <div class="w-24 h-1 bg-primary-500 mx-auto mb-12"></div>
+                
+                <div class="content-card bg-white dark:bg-gray-800 rounded-lg shadow-xl p-8 md:p-12 max-w-5xl mx-auto border border-gray-200 dark:border-gray-700">
+                    
+                    <!-- Header -->
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center_ mb-8 pb-8 border-b dark:border-gray-700">
+                        <div>
+                            <h3 class="text-3xl font-bold text-primary-600 dark:text-primary-400">Vency Thummar</h3>
+                            <p class="text-lg text-gray-700 dark:text-gray-300">B.Tech CSE Student | Aspiring Full-Stack Developer</p>
+                        </div>
+                        <div class="mt-4 md:mt-0 text-left md:text-right text-sm text-gray-600 dark:text-gray-400">
+                            <p>vency1238@gmail.com</p>
+                            <p>linkedin.com/in/vency-thummar</p>
+                            <p>github.com/Ven-cy</p>
+                        </div>
+                    </div>
+
+                    <!-- Grid Layout -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-12">
+                        <!-- Left Column -->
+                        <div class="lg:col-span-2 space-y-10">
+                            <!-- Work Experience -->
+                            <div id="work-experience">
+                                <h4 class="text-xl font-semibold text-gray-900 dark:text-white mb-4 border-l-4 border-primary-500 pl-4">Work Experience</h4>
+                                <div class="relative pl-6">
+                                    <span class="absolute left-0 top-1 w-2 h-2 bg-primary-500 rounded-full"></span>
+                                    <h5 class="font-semibold text-lg">Technical Subcom</h5>
+                                    <p class="text-primary-600 dark:text-primary-400">Mind Ripple, PDEU | Gandhinagar, Gujarat</p>
+                                    <p class="text-sm text-gray-500 dark:text-gray-400 mb-2">April 2024 - Ongoing</p>
+                                    <ul class="list-disc list-outside ml-5 text-gray-700 dark:text-gray-300 space-y-1">
+                                        <li>Developing and maintaining the club's web application and quiz platform.</li>
+                                        <li>Working with a full MERN (MongoDB, Express, React, Node.js) stack.</li>
+                                        <li>Collaborating with a team to build and deploy features for the platform.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            
+                            <!-- Skills -->
+                            <div id="skills-resume">
+                                <h4 class="text-xl font-semibold text-gray-900 dark:text-white mb-4 border-l-4 border-primary-500 pl-4">Skills</h4>
+                                <div class="space-y-3">
+                                    <p><strong class="text-gray-800 dark:text-gray-100 w-32 inline-block">Technical:</strong> JavaScript, ReactJS, Redux Toolkit, Node.js, HTML5/CSS3, Tailwind CSS, Python, Java, C, C++</p>
+                                    <p><strong class="text-gray-800 dark:text-gray-100 w-32 inline-block">Tools:</strong> Git, GitHub, VS Code</p>
+                                    <p><strong class="text-gray-800 dark:text-gray-100 w-32 inline-block">Soft Skills:</strong> Problem-Solving, Team Collaboration, Time Management, Adaptability</p>
+                                    <p><strong class="text-gray-800 dark:text-gray-100 w-32 inline-block">Interests:</strong> Web Development, Embedded Systems, Statistical Analysis</p>
+                                </div>
+                            </div>
+
+                        </div>
+                        
+                        <!-- Right Column -->
+                        <div class="lg:col-span-1 space-y-10">
+                            <!-- Education -->
+                            <div id="education">
+                                <h4 class="text-xl font-semibold text-gray-900 dark:text-white mb-4 border-l-4 border-primary-500 pl-4">Education</h4>
+                                <div class="relative pl-6">
+                                    <span class="absolute left-0 top-1 w-2 h-2 bg-primary-500 rounded-full"></span>
+                                    <h5 class="font-semibold text-lg">B.Tech in Computer Science & Engineering</h5>
+                                    <p class="text-primary-600 dark:text-primary-400">Pandit Deendayal Energy University</p>
+                                    <p class="text-sm text-gray-500 dark:text-gray-400">July 2023 - July 2027</p>
+                                </div>
+                            </div>
+
+                            <!-- Languages -->
+                            <div id="languages">
+                                <h4 class="text-xl font-semibold text-gray-900 dark:text-white mb-4 border-l-4 border-primary-500 pl-4">Languages</h4>
+                                <ul class="list-disc list-outside ml-5 text-gray-700 dark:text-gray-300 space-y-1">
+                                    <li><strong>English</strong> (Professional)</li>
+                                    <li><strong>Hindi</strong> (Native)</li>
+                                    <li><strong>Gujarati</strong> (Native)</li>
+                                </ul>
+                            </div>
+
+                            <!-- Hobbies -->
+                            <div id="hobbies">
+                                <h4 class="text-xl font-semibold text-gray-900 dark:text-white mb-4 border-l-4 border-primary-500 pl-4">Hobbies</h4>
+                                <p class="text-gray-700 dark:text-gray-300">Coding, Reading Tech Blogs, Badminton</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== 4. INTERDISCIPLINARY PROJECTS & RESEARCH ===== -->
+        <section id="projects" class="py-24">
+            <span id="projects-marker" class="section-marker"></span>
+            <div class="container mx-auto animate-fade-in-up">
+                <h2 class="text-3xl font-bold text-center mb-4 text-gray-900 dark:text-white">Interdisciplinary Projects</h2>
+                <div class="w-24 h-1 bg-primary-500 mx-auto mb-12"></div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    
+                    <!-- Project 1: Gyaan Sparsh -->
+                    <div class="project-card bg-white dark:bg-gray-800 rounded-lg shadow-lg overflow-hidden border border-gray-200 dark:border-gray-700 flex flex-col">
+                        <div class="p-6 flex-grow">
+                            <span class="text-sm font-semibold text-primary-500">SIH 2023</span>
+                            <h3 class="text-xl font-bold text-gray-900 dark:text-white mt-2 mb-3">Gyaan Sparsh (SIH 2023)</h3>
+                            <p class="text-gray-700 dark:text-gray-300 mb-4">A project for the Smart India Hackathon focused on knowledge sharing and community support.</p>
+                            
+                            <h4 class="font-semibold mb-2">Key Features:</h4>
+                            <ul class="list-disc list-outside ml-5 text-gray-700 dark:text-gray-300 space-y-1 text-sm">
+                                <li>User authentication and profiles.</li>
+                                <li>Content creation modules (articles, Q&A).</li>
+                                <li>Interactive UI built with ReactJS.</li>
+                                <li>Emphasized responsive design and accessibility (ARIA).</li>
+                            </ul>
+                            
+                            <h4 class="font-semibold mt-4 mb-2">Challenges & Solutions:</h4>
+                            <p class="text-gray-700 dark:text-gray-300 text-sm">
+                                <strong class="text-gray-800 dark:text-gray-100">Challenge:</strong> Ensuring the platform was accessible to all users, including those with disabilities.
+                                <br>
+                                <strong class="text-gray-800 dark:text-gray-100">Solution:</strong> Implemented semantic HTML, ARIA labels, and keyboard navigation, testing with screen readers.
+                            </p>
+                        </div>
+                        <div class="p-6 bg-gray-50 dark:bg-gray-800 border-t dark:border-gray-700">
+                            <span class="inline-block bg-primary-100 dark:bg-primary-900 text-primary-800 dark:text-primary-200 text-xs font-semibold px-2.5 py-0.5 rounded-full mr-2 mb-2">ReactJS</span>
+                            <span class="inline-block bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200 text-xs font-semibold px-2.5 py-0.5 rounded-full mr-2 mb-2">Hackathon</span>
+                            <span class="inline-block bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200 text-xs font-semibold px-2.5 py-0.5 rounded-full mr-2 mb-2">Accessibility</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Project 2: Online Shopping App -->
+                    <div class="project-card bg-white dark:bg-gray-800 rounded-lg shadow-lg overflow-hidden border border-gray-200 dark:border-gray-700 flex flex-col">
+                        <div class="p-6 flex-grow">
+                            <span class="text-sm font-semibold text-primary-500">Personal Project</span>
+                            <h3 class="text-xl font-bold text-gray-900 dark:text-white mt-2 mb-3">Online Shopping App</h3>
+                            <p class="text-gray-700 dark:text-gray-300 mb-4">A full-featured e-commerce front-end built to practice state management.</p>
+                            
+                            <h4 class="font-semibold mb-2">Key Features:</h4>
+                            <ul class="list-disc list-outside ml-5 text-gray-700 dark:text-gray-300 space-y-1 text-sm">
+                                <li>Product grid display with filtering and sorting.</li>
+                                <li>Shopping cart functionality (add, remove, update quantity).</li>
+                                <li>Responsive UI for mobile and desktop.</li>
+                                <li>Utilized React Context API for global state management.</li>
+                            </ul>
+                            
+                            <h4 class="font-semibold mt-4 mb-2">Challenges & Solutions:</h4>
+                            <p class="text-gray-700 dark:text-gray-300 text-sm">
+                                <strong class="text-gray-800 dark:text-gray-100">Challenge:</strong> Managing the complex state of the shopping cart across multiple components.
+                                <br>
+                                <strong class="text-gray-800 dark:text-gray-100">Solution:</strong> Implemented the React Context API with a custom hook (`useCart`) to provide a clean and reusable way to access and modify cart state.
+                            </p>
+                        </div>
+                        <div class="p-6 bg-gray-50 dark:bg-gray-800 border-t dark:border-gray-700">
+                            <span class="inline-block bg-primary-100 dark:bg-primary-900 text-primary-800 dark:text-primary-200 text-xs font-semibold px-2.5 py-0.5 rounded-full mr-2 mb-2">ReactJS</span>
+                            <span class="inline-block bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200 text-xs font-semibold px-2.5 py-0.5 rounded-full mr-2 mb-2">Context API</span>
+                            <span class="inline-block bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200 text-xs font-semibold px-2.5 py-0.5 rounded-full mr-2 mb-2">State Management</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Project 3: Password Generator -->
+                    <div class="project-card bg-white dark:bg-gray-800 rounded-lg shadow-lg overflow-hidden border border-gray-200 dark:border-gray-700 flex flex-col">
+                        <div class="p-6 flex-grow">
+                            <span class="text-sm font-semibold text-primary-500">Personal Project</span>
+                            <h3 class="text-xl font-bold text-gray-900 dark:text-white mt-2 mb-3">Password Generator</h3>
+                            <p class="text-gray-700 dark:text-gray-300 mb-4">A utility app to generate secure passwords and learn advanced React hooks.</p>
+                            
+                            <h4 class="font-semibold mb-2">Key Features:</h4>
+                            <ul class="list-disc list-outside ml-5 text-gray-700 dark:text-gray-300 space-y-1 text-sm">
+                                <li>Customizable password length and character sets.</li>
+                                <li>One-click copy-to-clipboard functionality.</li>
+                                <li>Deep-dive into `useState`, `useEffect`, and `useCallback`.</li>
+                            </ul>
+                            
+                            <h4 class="font-semibold mt-4 mb-2">Challenges & Solutions:</h4>
+                            <p class="text-gray-700 dark:text-gray-300 text-sm">
+                                <strong class="text-gray-800 dark:text-gray-100">Challenge:</strong> The Clipboard API failed on some mobile devices.
+                                <br>
+                                <strong class="text-gray-800 dark:text-gray-100">Solution:</strong> Researched and implemented a fallback using the `Clipboard.js` library, which uses a more robust method, ensuring cross-device compatibility. This taught me the importance of graceful degradation.
+                            </p>
+                        </div>
+                        <div class="p-6 bg-gray-50 dark:bg-gray-800 border-t dark:border-gray-700">
+                            <span class="inline-block bg-primary-100 dark:bg-primary-900 text-primary-800 dark:text-primary-200 text-xs font-semibold px-2.5 py-0.5 rounded-full mr-2 mb-2">ReactJS</span>
+                            <span class="inline-block bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200 text-xs font-semibold px-2.5 py-0.5 rounded-full mr-2 mb-2">React Hooks</span>
+                            <span class="inline-block bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200 text-xs font-semibold px-2.5 py-0.5 rounded-full mr-2 mb-2">Clipboard.js</span>
+                        </div>
+                    </div>
+                    
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== 5. ADVANCED SKILL DEVELOPMENT (NOW 3D) ===== -->
+        <section id="skills" class="py-24 bg-primary-50 dark:bg-primary-950">
+            <span id="skills-marker" class="section-marker"></span>
+            <div class="container mx-auto animate-fade-in-up">
+                <h2 class="text-3xl font-bold text-center mb-4 text-gray-900 dark:text-white">Advanced Skill Development</h2>
+                <div class="w-24 h-1 bg-primary-500 mx-auto mb-12"></div>
+                
+                <div class="content-card bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4 md:p-8 border border-gray-200 dark:border-gray-700">
+                    <div id="skills-container" class="relative w-full h-[400px] md:h-[500px] rounded-lg overflow-hidden">
+                        <canvas id="skills-canvas" class="absolute top-0 left-0 w-full h-full"></canvas>
+                        <div id="skills-text-overlay" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-center p-4 rounded-lg bg-black/50 dark:bg-black/30 backdrop-blur-sm pointer-events-none">
+                            <h3 class="text-white text-xl md:text-2xl font-bold">Interactive 3D Skills</h3>
+                            <p class="text-gray-200 text-sm md:text-base">Move your mouse to explore my technical stack.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== 6. COLLABORATIVE & LEADERSHIP EXPERIENCES ===== -->
+        <section id="experience" class="py-24">
+            <span id="experience-marker" class="section-marker"></span>
+            <div class="container mx-auto animate-fade-in-up">
+                <h2 class="text-3xl font-bold text-center mb-4 text-gray-900 dark:text-white">Collaborative & Leadership Experiences</h2>
+                <div class="w-24 h-1 bg-primary-500 mx-auto mb-12"></div>
+                
+                <div class="content-card bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8 md:p-12 max-w-4xl mx-auto border border-gray-200 dark:border-gray-700">
+                    <h3 class="text-2xl font-bold text-primary-600 dark:text-primary-400 mb-4">Technical Subcom - Mind Ripple, PDEU</h3>
+                    
+                    <div class="space-y-6">
+                        <div>
+                            <h4 class="text-lg font-semibold text-gray-900 dark:text-white">Role and Responsibilities</h4>
+                            <p class="text-gray-700 dark:text-gray-300">As part of the technical sub-committee, I am directly responsible for the development and maintenance of our MERN stack-based quiz platform. My role involves both front-end (React) and back-end (Node.js/Express) tasks, from building new UI components to integrating APIs and managing our database schema.</p>
+                        </div>
+                        
+                        <div>
+                            <h4 class="text-lg font-semibold text-gray-900 dark:text-white">Team Dynamics and Conflict Resolution</h4>
+                            <p class="text-gray-700 dark:text-gray-300">Our team operates in an agile-like environment. We use GitHub for version control and project management. A key challenge we faced was a disagreement on state management (Context API vs. Redux Toolkit). We resolved this by holding a dedicated meeting where each side presented pros and cons for our specific use case. We ultimately chose Redux Toolkit for its scalability, and this process reinforced my belief in making decisions based on technical merit and open discussion rather than just personal preference.</p>
+                        </div>
+
+                        <div>
+                            <h4 class="text-lg font-semibold text-gray-900 dark:text-white">Achievements and Contributions</h4>
+                            <p class="text-gray-700 dark:text-gray-300">I successfully designed and implemented the user authentication flow, including registration, login, and protected routes. I also took the lead in refactoring our initial React components to be more reusable and efficient, which sped up development time for new features. My contribution is helping to build a platform that will be used by hundreds of students for club events.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== 7. GLOBAL AWARENESS & ETHICAL CONSIDERATIONS ===== -->
+        <section id="ethics" class="py-24 bg-primary-50 dark:bg-primary-950">
+            <span id="ethics-marker" class="section-marker"></span>
+            <div class="container mx-auto animate-fade-in-up">
+                <h2 class="text-3xl font-bold text-center mb-4 text-gray-900 dark:text-white">Global Awareness & Ethical Considerations</h2>
+                <div class="w-24 h-1 bg-primary-500 mx-auto mb-12"></div>
+                
+                <div class="content-card bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8 md:p-12 max-w-4xl mx-auto border border-gray-200 dark:border-gray-700">
+                    <p class="text-lg text-gray-700 dark:text-gray-300 mb-6">
+                        Working on projects like an e-commerce app and a community platform has made me acutely aware of the ethical responsibilities we hold as developers. It's not just about making things work; it's about making them work for <strong class="text-primary-600 dark:text-primary-400">everyone</strong> and protecting the trust our users place in us.
+                    </p>
+
+                    <div class="space-y-6">
+                        <div>
+                            <h4 class="text-xl font-semibold text-gray-900 dark:text-white">Case Study: Data Privacy in the Shopping App</h4>
+                            <p class="text-gray-700 dark:text-gray-300">
+                                <strong class="text-gray-800 dark:text-gray-100">Scenario:</strong> While building the Online Shopping App, I considered storing user cart data. The "easy" way would be to use `localStorage` indefinitely.
+                                <br>
+                                <strong class="text-gray-800 dark:text-gray-100">Ethical Implication:</strong> This raises privacy concerns. What if the user is on a shared computer? Global standards like GDPR emphasize data minimization and user control.
+                                <br>
+                                <strong class="text-gray-800 dark:text-gray-100">Analysis & Reflection:</strong> This led me to implement a "Clear Cart on Logout" feature and to understand that for a real-world application, I would need a secure, server-side session, encrypt sensitive data, and provide clear user consent forms. My responsibility is to protect user data, not just store it.
+                            </p>
+                        </div>
+                        
+                        <div>
+                            <h4 class="text-xl font-semibold text-gray-900 dark:text-white">Global Perspective: Digital Accessibility</h4>
+                            <p class="text-gray-700 dark:text-gray-300">
+                                <strong class="text-gray-800 dark:text-gray-100">Influence:</strong> The "Gyaan Sparsh" project, aimed at community support, highlighted that "community" includes people with diverse abilities.
+                                <br>
+                                <strong class="text-gray-800 dark:text-gray-100">Analysis & Reflection:</strong> This shifted my perspective from accessibility being an "add-on" to it being a "core requirement." I actively researched and implemented Web Content Accessibility Guidelines (WCAG) principles, such as using semantic HTML (`<nav>`, `<main>`), ensuring proper color contrast, and adding ARIA attributes. This is a global consideration, as an accessible web is a human right, ensuring equal access to information and technology for all.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== 8. FUTURE ASPIRATIONS & PROFESSIONAL DEVELOPMENT ===== -->
+        <section id="future" class="py-24">
+            <span id="future-marker" class="section-marker"></span>
+            <div class="container mx-auto animate-fade-in-up">
+                <h2 class="text-3xl font-bold text-center mb-4 text-gray-900 dark:text-white">Future Aspirations</h2>
+                <div class="w-24 h-1 bg-primary-500 mx-auto mb-12"></div>
+                
+                <div class="content-card bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8 md:p-12 max-w-4xl mx-auto border border-gray-200 dark:border-gray-700">
+                    <p class="text-lg text-gray-700 dark:text-gray-300 mb-4">
+                        My immediate goal is to deepen my expertise as a <strong class="text-primary-600 dark:text-primary-400">Full-Stack Developer</strong>, mastering the complete MERN stack. While my strength is currently in the front-end with React, my work at Mind Ripple is igniting my passion for Node.js and database architecture.
+                    </p>
+                    
+                    <h4 class="text-xl font-semibold text-gray-900 dark:text-white mt-6 mb-3">Areas for Further Study:</h4>
+                    <ul class="list-disc list-outside ml-5 text-gray-700 dark:text-gray-300 space-y-2">
+                        <li><strong class="text-gray-800 dark:text-gray-100">Advanced Backend Development:</strong> Dive deeper into Node.js, learning about microservices, WebSockets for real-time applications, and advanced authentication with JWT/OAuth.</li>
+                        <li><strong class="text-gray-800 dark:text-gray-100">DevOps & Cloud:</strong> Gain hands-on experience with Docker, CI/CD pipelines, and deploying applications on cloud platforms like Vercel, AWS, or Azure.</li>
+                        <li><strong class="text-gray-800 dark:text-gray-100">TypeScript:</strong> Adopt TypeScript in my future projects to build more robust, scalable, and maintainable applications.</li>
+                    </ul>
+
+                    <h4 class="text-xl font-semibold text-gray-900 dark:text-white mt-6 mb-3">Strategies for Continuous Improvement:</h4>
+                    <p class="text-gray-700 dark:text-gray-300">
+                        I am committed to lifelong learning by contributing to open-source projects, participating in more hackathons, and preparing for professional certifications. I plan to document my learning journey on my GitHub and tech blog, solidifying my knowledge by teaching others.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== 9. CONCLUSION & SELF-ASSESSMENT ===== -->
+        <section id="conclusion" class="py-24 bg-primary-50 dark:bg-primary-950">
+            <span id="conclusion-marker" class="section-marker"></span>
+            <div class="container mx-auto animate-fade-in-up">
+                <h2 class="text-3xl font-bold text-center mb-4 text-gray-900 dark:text-white">Conclusion & Self-Assessment</h2>
+                <div class="w-24 h-1 bg-primary-500 mx-auto mb-12"></div>
+                
+                <div class="content-card bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8 md:p-12 max-w-4xl mx-auto border border-gray-200 dark:border-gray-700 mb-8">
+                    <h4 class="text-xl font-semibold text-gray-900 dark:text-white mb-3">Personal Reflection</h4>
+                    <p class="text-gray-700 dark:text-gray-300">
+                        This portfolio represents more than just a collection of projects; it's a map of my growth. Building each component, from the state management in the shopping app to the accessibility features in the SIH project, has taught me invaluable lessons in persistence, problem-solving, and the importance of user-centric design. My initial goal was to become "good at React," but this journey has broadened my perspective. I now understand that being a good engineer means writing code that is not only functional but also efficient, maintainable, accessible, and ethical.
+                    </p>
+                </div>
+                
+                <!-- SWOT Analysis -->
+                <div class="content-card bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8 md:p-12 max-w-4xl mx-auto border border-gray-200 dark:border-gray-700">
+                    <h4 class="text-xl font-semibold text-center text-gray-900 dark:text-white mb-6">SWOT Analysis</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Strengths -->
+                        <div class="bg-emerald-50 dark:bg-emerald-900 p-4 rounded-lg border border-emerald-200 dark:border-emerald-700">
+                            <h5 class="text-lg font-semibold text-emerald-800 dark:text-emerald-200 mb-2">Strengths</h5>
+                            <ul class="list-disc list-outside ml-5 text-emerald-700 dark:text-emerald-300 text-sm space-y-1">
+                                <li>Strong practical foundation in ReactJS and JavaScript.</li>
+                                <li>Proven ability to learn and apply new technologies (e.g., Tailwind, Redux).</li>
+                                <li>Hands-on collaborative experience in a team environment (Mind Ripple).</li>
+                                <li>Proactive "learn-by-building" mindset.</li>
+                            </ul>
+                        </div>
+                        
+                        <!-- Weaknesses -->
+                        <div class="bg-red-50 dark:bg-red-900 p-4 rounded-lg border border-red-200 dark:border-red-700">
+                            <h5 class="text-lg font-semibold text-red-800 dark:text-red-200 mb-2">Weaknesses</h5>
+                            <ul class="list-disc list-outside ml-5 text-red-700 dark:text-red-300 text-sm space-y-1">
+                                <li>Limited experience with large-scale application architecture.</li>
+                                <li>Newer to backend (Node.js) and database management.</li>
+                                <li>Lack of formal industry/internship experience.</li>
+                                <li>Limited exposure to writing formal unit/integration tests.</li>
+                            </ul>
+                        </div>
+
+                        <!-- Opportunities -->
+                        <div class="bg-blue-50 dark:bg-blue-900 p-4 rounded-lg border border-blue-200 dark:border-blue-700">
+                            <h5 class="text-lg font-semibold text-blue-800 dark:text-blue-200 mb-2">Opportunities</h5>
+                            <ul class="list-disc list-outside ml-5 text-blue-700 dark:text-blue-300 text-sm space-y-1">
+                                <li>High demand for MERN stack developers.</li>
+                                <li>Contribute to open-source projects to gain experience.</li>
+                                <li>Upcoming internship opportunities to apply skills.</li>
+                                <li>University clubs and hackathons to build leadership skills.</li>
+                            </ul>
+                        </div>
+
+                        <!-- Threats -->
+                        <div class="bg-yellow-50 dark:bg-yellow-900 p-4 rounded-lg border border-yellow-200 dark:border-yellow-700">
+                            <h5 class="text-lg font-semibold text-yellow-800 dark:text-yellow-200 mb-2">Threats</h5>
+                            <ul class="list-disc list-outside ml-5 text-yellow-700 dark:text-yellow-300 text-sm space-y-1">
+                                <li>Rapidly evolving technology landscape requires constant learning.</li>
+                                <li>High competition for entry-level developer roles.</li>
+                                <li>Balancing academic workload with practical skill development.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== 10. TESTIMONIAL =====
+        <section id="testimonial" class="py-24">
+            <span id="testimonial-marker" class="section-marker"></span>
+            <div class="container mx-auto animate-fade-in-up">
+                <h2 class="text-3xl font-bold text-center mb-4 text-gray-900 dark:text-white">Testimonial</h2>
+                <div class="w-24 h-1 bg-primary-500 mx-auto mb-12"></div>
+                
+                <div class="content-card bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8 md:p-12 max-w-3xl mx-auto border border-gray-200 dark:border-gray-700">
+                    <div class="text-center">
+                        <svg class="w-16 h-16 text-primary-200 dark:text-primary-800 mx-auto mb-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M6,17C6,17.55,5.55,18,5,18C4.45,18,4,17.55,4,17V13C4,12.45,4.45,12,5,12H8V17H6M14,17C14,17.55,13.55,18,13,18C12.45,18,12,17.55,12,17V13C12,12.45,12.45,12,13,12H16V17H14M20,13C20,12.45,20.45,12,21,12H21C21.55,12,22,12.45,22,13V17C22,17.55,21.55,18,21,18H18V13H20M11,7H8V11H11V7M19,7H16V11H19V7M3,7H0V11H3V7Z"></path></svg>
+                        <p class="text-xl italic text-gray-700 dark:text-gray-300 mb-6">
+                            "[Testimonial from a professor, mentor, or peer will be added here. This will provide an external perspective on Vency's skills, work ethic, and collaborative abilities.]"
+                        </p>
+                        <p class="font-semibold text-gray-900 dark:text-white">- Professor / Mentor Name</p>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">Title, Institution</p>
+                    </div>
+                </div>
+            </div>
+        </section> -->
+
+    </main>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="bg-gray-100 dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 mt-24">
+        <div class="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8 text-center">
+            <p class="text-gray-700 dark:text-gray-300">
+                &copy; 2025 Vency Thummar. Built with HTML, Tailwind CSS, and JavaScript.
+            </p>
+            <p class="text-sm text-gray-500 dark:text-gray-400 mt-2">
+                This portfolio was created as an academic assignment for Pandit Deendayal Energy University.
+            </p>
+        </div>
+    </footer>
+
+    <!-- ===== BACK TO TOP BUTTON ===== -->
+    <button id="back-to-top" class="hidden fixed bottom-6 right-6 p-3 rounded-full bg-primary-500 text-white hover:bg-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition-opacity duration-300 shadow-lg">
+        <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 15.75l7.5-7.5 7.5 7.5" />
+        </svg>
+    </button>
+    
+
+    <!-- ===== JAVASCRIPT ===== -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- Dark Mode Toggle ---
+            const themeToggleBtn = document.getElementById('theme-toggle');
+            const lightIcon = document.getElementById('theme-toggle-light-icon');
+            const darkIcon = document.getElementById('theme-toggle-dark-icon');
+
+            // Set initial icon based on theme
+            if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+                lightIcon.classList.remove('hidden');
+                darkIcon.classList.add('hidden');
+            } else {
+                document.documentElement.classList.remove('dark');
+                lightIcon.classList.add('hidden');
+                darkIcon.classList.remove('hidden');
+            }
+
+            themeToggleBtn.addEventListener('click', () => {
+                // Toggle theme
+                document.documentElement.classList.toggle('dark');
+                
+                // Update local storage and icon
+                if (document.documentElement.classList.contains('dark')) {
+                    localStorage.setItem('theme', 'dark');
+                    lightIcon.classList.remove('hidden');
+                    darkIcon.classList.add('hidden');
+                } else {
+                    localStorage.setItem('theme', 'light');
+                    lightIcon.classList.add('hidden');
+                    darkIcon.classList.remove('hidden');
+                }
+                
+                // Re-init three.js scene for color change
+                // We need to re-create textures if colors are theme-dependent
+                // Bypassing for brand colors, but good practice if colors did change
+                // if (window.initSkillsScene) {
+                //    window.initSkillsScene();
+                // }
+            });
+
+            // --- Mobile Menu Toggle ---
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const hamburgerIcon = mobileMenuButton.querySelector('svg:first-child');
+            const closeIcon = mobileMenuButton.querySelector('svg:last-child');
+
+            mobileMenuButton.addEventListener('click', () => {
+                const isExpanded = mobileMenuButton.getAttribute('aria-expanded') === 'true';
+                mobileMenuButton.setAttribute('aria-expanded', !isExpanded);
+                mobileMenu.classList.toggle('hidden');
+                hamburgerIcon.classList.toggle('hidden');
+                hamburgerIcon.classList.toggle('block');
+                closeIcon.classList.toggle('hidden');
+                closeIcon.classList.toggle('block');
+            });
+            
+            // Close mobile menu when a link is clicked
+            mobileMenu.querySelectorAll('a').forEach(link => {
+                link.addEventListener('click', () => {
+                    mobileMenuButton.setAttribute('aria-expanded', 'false');
+                    mobileMenu.classList.add('hidden');
+                    hamburgerIcon.classList.remove('hidden');
+                    hamburgerIcon.classList.add('block');
+                    closeIcon.classList.add('hidden');
+                    closeIcon.classList.remove('block');
+                });
+            });
+
+            // --- Active Nav Link Highlighting on Scroll ---
+            const sections = document.querySelectorAll('section');
+            const navLinks = document.querySelectorAll('a.nav-link');
+            
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.4 // 40% of the section must be visible
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const sectionId = entry.target.id;
+                        
+                        navLinks.forEach(link => {
+                            link.classList.remove('active');
+                            if (link.getAttribute('data-section') === sectionId) {
+                                link.classList.add('active');
+                            }
+                        });
+                    }
+                });
+            }, observerOptions);
+
+            sections.forEach(section => {
+                // We observe the marker span inside the section
+                const marker = document.getElementById(`${section.id}-marker`);
+                if(marker) {
+                    observer.observe(marker);
+                } else {
+                    // Fallback for sections without a marker
+                    observer.observe(section);
+                }
+            });
+
+            // --- Back to Top Button ---
+            const backToTopButton = document.getElementById('back-to-top');
+
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 300) {
+                    backToTopButton.classList.remove('hidden');
+                    backToTopButton.classList.add('inline-flex');
+                } else {
+                    backToTopButton.classList.add('hidden');
+                    backToTopButton.classList.remove('inline-flex');
+                }
+            });
+
+            backToTopButton.addEventListener('click', () => {
+                window.scrollTo({
+                    top: 0,
+                    behavior: 'smooth'
+                });
+            });
+            
+            // --- Smooth Scrolling for all hash links ---
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const targetId = this.getAttribute('href');
+                    const targetElement = document.querySelector(targetId);
+                    if(targetElement) {
+                        targetElement.scrollIntoView({
+                            behavior: 'smooth'
+                        });
+                    }
+                });
+            });
+
+            // --- Animate elements on scroll (simple version) ---
+            const animatedElements = document.querySelectorAll('.animate-fade-in-up, .animate-slide-in-left');
+            
+            const animateObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translate(0, 0)';
+                        animateObserver.unobserve(entry.target); // Only animate once
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            animatedElements.forEach(el => {
+                // Set initial state for JS-driven animation
+                el.style.opacity = '0';
+                if (el.classList.contains('animate-fade-in-up')) {
+                    el.style.transform = 'translateY(20px)';
+                }
+                if (el.classList.contains('animate-slide-in-left')) {
+                    el.style.transform = 'translateX(-20px)';
+                }
+                el.style.transition = 'opacity 0.6s ease-out, transform 0.6s ease-out';
+                
+                // Observe the element
+                animateObserver.observe(el);
+            });
+            
+            // --- Initialize 3D Skills Scene ---
+            // We wrap this in a check in case three.js fails to load
+            if (typeof THREE !== 'undefined') {
+                initSkillsScene();
+            } else {
+                console.warn("THREE.js not loaded, 3D skills scene will not render.");
+                // Provide a fallback?
+                const skillsContainer = document.getElementById('skills-container');
+                if(skillsContainer) {
+                    skillsContainer.innerHTML = '<p class="text-center text-red-500 p-8">Error: 3D scene could not be loaded.</p>';
+                }
+            }
+
+            // --- Hero 3D tilt & Project card tilt (interactive 3D feel) ---
+            const heroScene = document.querySelector('.hero-scene');
+            const heroCard = document.querySelector('.hero-card');
+
+            if (heroScene && heroCard) {
+                const hero3D = document.querySelector('.hero-3d');
+                hero3D.addEventListener('mousemove', (e) => {
+                    const rect = hero3D.getBoundingClientRect();
+                    const x = (e.clientX - rect.left) / rect.width - 0.5;
+                    const y = (e.clientY - rect.top) / rect.height - 0.5;
+                    const rotX = (-y) * 12; // tilt intensity
+                    const rotY = x * 12;
+                    heroCard.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg) translateZ(20px)`;
+                    heroCard.style.boxShadow = `${-rotY}px ${rotX}px 40px rgba(16,24,40,0.12)`;
+                });
+                hero3D.addEventListener('mouseleave', () => {
+                    heroCard.style.transform = 'rotateX(0deg) rotateY(0deg) translateZ(0)';
+                    heroCard.style.boxShadow = '0 20px 40px rgba(16,24,40,0.12), inset 0 1px 0 rgba(255,255,255,0.06)';
+                });
+            }
+
+            // Tilt effect for project cards
+            document.querySelectorAll('.project-card').forEach(card => {
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = (e.clientX - rect.left) / rect.width - 0.5;
+                    const y = (e.clientY - rect.top) / rect.height - 0.5;
+                    const rotY = x * 8;
+                    const rotX = -y * 8;
+                    card.style.transform = `perspective(900px) rotateX(${rotX}deg) rotateY(${rotY}deg) scale(1.02)`;
+                    card.style.zIndex = 20;
+                });
+                card.addEventListener('mouseleave', () => {
+                    card.style.transform = '';
+                    card.style.zIndex = '';
+                });
+            });
+
+        });
+        
+        
+        // ===== THREE.JS 3D SKILLS SCENE =====
+        function initSkillsScene() {
+            const container = document.getElementById('skills-container');
+            const canvas = document.getElementById('skills-canvas');
+            if (!container || !canvas) return;
+            
+            // Clear previous scene if any (for HMR or re-toggling)
+            while (container.firstChild) {
+                container.removeChild(container.firstChild);
+            }
+            container.appendChild(canvas);
+            
+            // Re-add overlay
+            const overlay = document.createElement('div');
+            overlay.id = 'skills-text-overlay';
+            overlay.className = 'absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-center p-4 rounded-lg bg-black/50 dark:bg-black/30 backdrop-blur-sm pointer-events-none';
+            overlay.innerHTML = `
+                <h3 class="text-white text-xl md:text-2xl font-bold">Interactive 3D Skills</h3>
+                <p class="text-gray-200 text-sm md:text-base">Move your mouse to explore my technical stack.</p>
+            `;
+            container.appendChild(overlay);
+
+            let scene, camera, renderer, skillCubes = [], group;
+            let mouse = new THREE.Vector2(0, 0);
+            
+            const skills = [
+                { name: 'React', color: '#61DAFB', textColor: 'black' },
+                { name: 'JavaScript', color: '#F7DF1E', textColor: 'black' },
+                { name: 'Tailwind', color: '#06B6D4', textColor: 'white' },
+                { name: 'Python', color: '#3776AB', textColor: 'white' },
+                { name: 'Git', color: '#F05032', textColor: 'white' },
+                { name: 'Node.js', color: '#339933', textColor: 'white' },
+                { name: 'C++', color: '#00599C', textColor: 'white' },
+                { name: 'HTML5', color: '#E34F26', textColor: 'white' },
+                { name: 'CSS3', color: '#1572B6', textColor: 'white' },
+                { name: 'Redux', color: '#764ABC', textColor: 'white' }
+            ];
+
+            // --- 1. Scene Setup ---
+            scene = new THREE.Scene();
+            
+            const fov = 60;
+            const aspect = container.clientWidth / container.clientHeight;
+            const near = 0.1;
+            const far = 100;
+            camera = new THREE.PerspectiveCamera(fov, aspect, near, far);
+            camera.position.z = 12;
+
+            renderer = new THREE.WebGLRenderer({ 
+                canvas: canvas, 
+                antialias: true, 
+                alpha: true // Make canvas transparent
+            });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.setClearColor(0x000000, 0); // Transparent background
+
+            // --- 2. Lights ---
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.8);
+            scene.add(ambientLight);
+            
+            const pointLight = new THREE.PointLight(0xffffff, 1.5);
+            pointLight.position.set(5, 10, 15);
+            scene.add(pointLight);
+
+            // --- 3. Helper to create textures from text ---
+            function createSkillTexture(text, bgColor, textColor = 'white') {
+                const canvas = document.createElement('canvas');
+                canvas.width = 256;
+                canvas.height = 256;
+                const ctx = canvas.getContext('2d');
+                
+                // Card background
+                ctx.fillStyle = bgColor;
+                ctx.fillRect(0, 0, 256, 256);
+                
+                // Border
+                ctx.strokeStyle = 'rgba(255,255,255,0.4)'; // A semi-transparent white border
+                ctx.lineWidth = 12;
+                ctx.strokeRect(0, 0, 256, 256);
+
+                // Text
+                ctx.fillStyle = textColor;
+                ctx.font = 'bold 44px Inter'; // Slightly smaller font
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(text, 128, 128);
+                
+                return new THREE.CanvasTexture(canvas);
+            }
+
+            // --- 4. Create Cubes ---
+            group = new THREE.Group();
+            const geometry = new THREE.BoxGeometry(2.5, 2.5, 2.5);
+            
+            skills.forEach((skill, i) => {
+                const texture = createSkillTexture(skill.name, skill.color, skill.textColor);
+                const material = new THREE.MeshStandardMaterial({ 
+                    map: texture,
+                    roughness: 0.4,
+                    metalness: 0.1
+                });
+                const cube = new THREE.Mesh(geometry, material);
+                
+                // Position cubes in a sphere-like layout
+                const phi = Math.acos(-1 + (2 * i) / skills.length);
+                const theta = Math.sqrt(skills.length * Math.PI) * phi;
+                
+                cube.position.setFromSphericalCoords(7, phi, theta); // radius, phi, theta (increased radius)
+                cube.originalY = cube.position.y; // <-- STORE ORIGINAL Y
+                
+                // Random initial rotation
+                cube.rotation.x = Math.random() * 2 * Math.PI;
+                cube.rotation.y = Math.random() * 2 * Math.PI;
+                
+                // Store for animation
+                skillCubes.push(cube);
+                group.add(cube);
+            });
+            
+            scene.add(group);
+
+            // --- 5. Event Listeners ---
+            function onMouseMove(event) {
+                // Calculate mouse position in normalized device coordinates (-1 to +1)
+                const rect = container.getBoundingClientRect();
+                mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+                mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+            }
+            container.addEventListener('mousemove', onMouseMove);
+            
+            function onResize() {
+                const width = container.clientWidth;
+                const height = container.clientHeight;
+                
+                camera.aspect = width / height;
+                camera.updateProjectionMatrix();
+                
+                renderer.setSize(width, height);
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            }
+            window.addEventListener('resize', onResize);
+            
+            // Store reference for theme toggling
+            window.initThreeScene = initSkillsScene; // Expose to global scope
+
+            // --- 6. Animation Loop ---
+            const clock = new THREE.Clock();
+            
+            function animate() {
+                requestAnimationFrame(animate);
+                
+                const elapsedTime = clock.getElapsedTime();
+                
+                // Animate cubes
+                skillCubes.forEach((cube, i) => {
+                    cube.rotation.x += 0.005;
+                    cube.rotation.y += 0.007;
+                    // Add a slow "float"
+                    cube.position.y = cube.originalY + Math.sin(elapsedTime * 0.5 + i) * 0.2; // <-- FIXED LINE
+                });
+
+                // Animate group based on mouse
+                // Use easing (lerp) for smooth motion
+                group.rotation.y = THREE.MathUtils.lerp(group.rotation.y, (mouse.x * Math.PI) / 6, 0.05);
+                group.rotation.x = THREE.MathUtils.lerp(group.rotation.x, (-mouse.y * Math.PI) / 6, 0.05);
+
+                renderer.render(scene, camera);
+            }
+
+            // Start the animation
+            animate();
+        }
+    </script>
+
+</body>
+</html>
